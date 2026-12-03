@@ -91,6 +91,15 @@ jobs:
             --target "${RUST_ANDROID_TARGET}" \
             --locked
 
+      - name: Apply Android app icon and rebuild APK
+        run: |
+          set -euo pipefail
+          ANDROID_APP_DIR="target/dx/mixer/release/android/app"
+          RES_DIR="${ANDROID_APP_DIR}/app/src/main/res"
+          rm -f "${RES_DIR}/drawable-v24/ic_launcher_foreground.xml"
+          cp -r android/res/. "${RES_DIR}/"
+          (cd "${ANDROID_APP_DIR}" && ./gradlew assembleRelease)
+
       - name: Align and sign APK
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

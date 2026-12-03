@@ -1,5 +1,8 @@
 [application]
 
+[bundle]
+icon = ["assets/icon.png"]
+
 [web.app]
 
 # HTML title tag content
@@ -19,6 +22,9 @@ script = []
 # Javascript code file
 # serve: [dev-server] only
 script = []
+
+[android]
+icon = ["assets/icon.png"]
 
 [android.raw]
 manifest = '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
