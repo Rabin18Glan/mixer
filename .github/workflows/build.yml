@@ -34,21 +34,26 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK & NDK components
         run: |
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "${SDKMANAGER}" ]; then
+            echo "sdkmanager not found under ${SDK_ROOT}/cmdline-tools" >&2
+            exit 1
+          fi
+
           set +o pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses > /dev/null 2>&1 || true
           set -o pipefail
 
-          sdkmanager --install \
+          "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --install \
             "platforms;android-${ANDROID_API}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "ndk;${ANDROID_NDK_VERSION}"
 
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
           NDK_ROOT="${SDK_ROOT}/ndk/${ANDROID_NDK_VERSION}"
           {
             echo "ANDROID_HOME=${SDK_ROOT}"
@@ -56,6 +61,12 @@ jobs:
             echo "ANDROID_NDK_HOME=${NDK_ROOT}"
             echo "NDK_HOME=${NDK_ROOT}"
           } >> "$GITHUB_ENV"
+
+          {
+            echo "$(dirname "${SDKMANAGER}")"
+            echo "${SDK_ROOT}/platform-tools"
+            echo "${SDK_ROOT}/build-tools/${ANDROID_BUILD_TOOLS}"
+          } >> "$GITHUB_PATH"
 
       - name: Install Rust toolchain & Android target
         uses: dtolnay/rust-toolchain@stable
