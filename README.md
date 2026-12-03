@@ -4,4 +4,6 @@ Android audio equalizer built with Rust and Dioxus.
 
 ## Download
 
-[Download APK](https://github.com/Rabin18Glan/mixer/actions/workflows/build.yml) (open the latest workflow run and download the `mixer-android-apk` artifact).
+[Download APK (Android arm64)](https://github.com/Rabin18Glan/mixer/releases/latest/download/mixer-arm64.apk)
+
+See [all releases](https://github.com/Rabin18Glan/mixer/releases) for previous versions and release notes.

@@ -6,7 +6,7 @@ on:
       - "*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -179,3 +179,17 @@ jobs:
           name: mixer-android-apk
           path: dist/mixer-arm64.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/mixer-arm64.apk --clobber
+          else
+            gh release create "$TAG" dist/mixer-arm64.apk \
+              --title "mixer $TAG" \
+              --generate-notes
+          fi
